@@ -799,7 +799,7 @@ async def get_product():
 #
 # Підстановка виробника — producers_opoltrans.csv.
 # Виробника немає у словнику -> пишемо як є.
-# Виробника немає взагалі    -> тільки основа.
+# Виробника немає взагалі    -> тільки основа (без "-").
 # ============================================================
 
 def _save_article(article):
@@ -824,9 +824,9 @@ def _save_article(article):
 
 async def make_article_symbol(page):
     """
-    Варіант 2: Symbol + виробник(підстановка).
+    Варіант 2: Symbol без мінусів + "-" + виробник(підстановка).
 
-        15-02-01-0293 + DAF -> 1502010293DAF
+        15-02-01-0293 + DAF OE -> 1502010293-DAF
     """
 
     supplier_code = (
@@ -850,9 +850,9 @@ async def make_article_symbol(page):
 
 async def make_article_oem(page):
     """
-    Варіант 1: OEM + виробник(підстановка).
+    Варіант 1: головний OEM + "-" + виробник(підстановка).
 
-        1997220 + DAF -> 1997220DAF
+        1997220 + DAF OE -> 1997220-DAF
     """
 
     oem = await extract_main_oem(
@@ -962,8 +962,8 @@ def create_ui(
     layout = [
         ("Пошук", "SEARCH", 0, 0, 1),
         ("Витягнути товар", "GET_PRODUCT", 0, 1, 1),
-        ("Артикль = OEM + вир.", "ARTICLE_OEM", 1, 0, 1),
-        ("Артикль = Symbol + вир.", "ARTICLE_SYMBOL", 1, 1, 1),
+        ("OEM-виробник", "ARTICLE_OEM", 1, 0, 1),
+        ("Symbol-виробник", "ARTICLE_SYMBOL", 1, 1, 1),
         ("Витягнути ОЕМи", "EXTRACT_OEMS", 2, 0, 2),
     ]
 

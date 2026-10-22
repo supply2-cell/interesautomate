@@ -121,15 +121,20 @@ def map_producer(producer, path):
     )
 
 
-def build_article(base, producer, path):
+def build_article(base, producer, path, separator="-"):
     """
-    base + підстановка(виробник).
+    base + separator + підстановка(виробник).
 
-    Якщо виробника немає — тільки base.
+        1997220 + DAF OE -> 1997220-DAF
+
+    Якщо виробника немає — тільки base (без "-").
     """
 
     base = str(base or "").strip()
 
     suffix = map_producer(producer, path)
 
-    return f"{base}{suffix}"
+    if not suffix:
+        return base
+
+    return f"{base}{separator}{suffix}"

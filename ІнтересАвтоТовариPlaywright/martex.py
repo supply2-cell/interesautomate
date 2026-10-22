@@ -743,21 +743,7 @@ async def extract_main_oem(
 # Article
 # ============================================================
 
-def make_article(
-    supplier_code,
-    producer
-):
-    """
-    Артикль Martex — ОДИН варіант:
-
-        артикль постачальника + виробник(підстановка)
-
-    Підстановка — producers_martex.csv.
-    Виробника немає у словнику -> пишемо як є.
-    Виробника немає взагалі    -> тільки артикль.
-
-    Ніяких пошуків по OEM-таблиці.
-    """
+def _clean_supplier_code(supplier_code):
 
     supplier_code = str(
         supplier_code or ""
@@ -768,6 +754,43 @@ def make_article(
         raise ValueError(
             "Martex: порожній артикул постачальника."
         )
+
+    return supplier_code
+
+
+def make_article_plain(
+    supplier_code
+):
+    """
+    «Артикль»: тільки артикул постачальника.
+    """
+
+    return _clean_supplier_code(
+        supplier_code
+    )
+
+
+def make_article(
+    supplier_code,
+    producer
+):
+    """
+    «Артикль-виробник»:
+
+        артикль + "-" + виробник(підстановка)
+
+        1997220 + OE DAF -> 1997220-DAF
+
+    Підстановка — producers_martex.csv.
+    Виробника немає у словнику -> пишемо як є.
+    Виробника немає взагалі    -> тільки артикль.
+
+    Ніяких пошуків по OEM-таблиці.
+    """
+
+    supplier_code = _clean_supplier_code(
+        supplier_code
+    )
 
     return producer_map.build_article(
         supplier_code,
@@ -936,7 +959,13 @@ async def get_product():
 # Get article only
 # ============================================================
 
-async def get_product_article():
+async def get_product_article(
+    with_producer=True
+):
+    """
+    with_producer=True  -> «Артикль-виробник»
+    with_producer=False -> «Артикль»
+    """
 
     playwright, browser_instance, context = (
         await browser.connect()
@@ -958,16 +987,24 @@ async def get_product_article():
             )
         )
 
-        producer = (
-            await extract_product_producer(
-                page
-            )
-        )
+        if with_producer:
 
-        article = make_article(
-            supplier_code,
-            producer
-        )
+            producer = (
+                await extract_product_producer(
+                    page
+                )
+            )
+
+            article = make_article(
+                supplier_code,
+                producer
+            )
+
+        else:
+
+            article = make_article_plain(
+                supplier_code
+            )
 
         save_product_output(
             "article.txt",
@@ -1103,13 +1140,14 @@ def create_ui(
     )
 
     layout = [
-        ("Пошук", "SEARCH", 0, 0),
-        ("Витягнути товар", "GET_PRODUCT", 0, 1),
-        ("Артикль + виробник", "ARTICLE", 1, 0),
-        ("Витягнути OEMи", "EXTRACT_OEMS", 1, 1),
+        ("Пошук", "SEARCH", 0, 0, 1),
+        ("Витягнути товар", "GET_PRODUCT", 0, 1, 1),
+        ("Артикль", "ARTICLE_ONLY", 1, 0, 1),
+        ("Артикль-виробник", "ARTICLE", 1, 1, 1),
+        ("Витягнути OEMи", "EXTRACT_OEMS", 2, 0, 2),
     ]
 
-    for text, command, row, column in layout:
+    for text, command, row, column, span in layout:
 
         compact_button(
             buttons,
@@ -1121,6 +1159,7 @@ def create_ui(
         ).grid(
             row=row,
             column=column,
+            columnspan=span,
             padx=1,
             pady=1,
             sticky="ew"
@@ -1166,15 +1205,28 @@ async def handle_command(
 
         return await get_product()
 
-    # GET_PRODUCT_STANDARD / GET_PRODUCT_PRODUCER —
-    # старі назви, залишені для сумісності з VBA.
+    # «Артикль» — тільки артикул.
+    # GET_PRODUCT_STANDARD — стара назва для VBA.
+    if action in (
+        "ARTICLE_ONLY",
+        "GET_PRODUCT_STANDARD",
+    ):
+
+        return await get_product_article(
+            with_producer=False
+        )
+
+    # «Артикль-виробник».
+    # GET_PRODUCT_PRODUCER — стара назва для VBA.
     if action in (
         "ARTICLE",
-        "GET_PRODUCT_STANDARD",
+        "ARTICLE_PRODUCER",
         "GET_PRODUCT_PRODUCER",
     ):
 
-        return await get_product_article()
+        return await get_product_article(
+            with_producer=True
+        )
 
     if action == "EXTRACT_OEMS":
 
