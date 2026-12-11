@@ -482,8 +482,7 @@ async def get_products():
         # browser.bring_edge_window_to_front()
 
         products = page.locator(
-            "#searchresult-v2 > "
-            ".product-card-container"
+            "#searchresult-v2 > .row .product-card-container"
         )
 
         count = await products.count()

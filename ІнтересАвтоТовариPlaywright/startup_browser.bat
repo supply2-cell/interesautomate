@@ -20,6 +20,7 @@ if %ERRORLEVEL% EQU 0 (
         --no-default-browser-check ^
         "https://concord-shop.com/search?q=" ^
         "https://sklep.martextruck.pl/clientcatalogue/searchform.aspx" ^
+		"https://admin.concord-shop.com/Oem/Index/" ^
         "https://webterminal.opoltrans.com.pl/search/v2/product?searchOption=-1"
 
     timeout /t 2 /nobreak >nul

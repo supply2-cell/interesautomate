@@ -138,3 +138,60 @@ def build_article(base, producer, path, separator="-"):
         return base
 
     return f"{base}{separator}{suffix}"
+
+
+# ============================================================
+# OEM list helper
+# ============================================================
+
+def _normalize_code(value):
+    """
+    Для порівняння OEM: без пробілів, крапок, мінусів,
+    слешів і регістру.
+
+        "5.15006" == "515006"
+        "XB-60144" == "xb 60144"
+    """
+
+    return "".join(
+        ch
+        for ch in str(value or "").casefold()
+        if ch.isalnum()
+    )
+
+
+def merge_main_oem(oems, producers, main_oem, main_producer):
+    """
+    Гарантує, що головний OEM товару є у списку OEM.
+
+    Якщо main_oem немає серед oems — додається ПЕРШИМ
+    разом з виробником товару (як є, без підстановки).
+    Якщо вже є — списки не змінюються.
+
+    Повертає нові списки (oems, producers).
+    """
+
+    oems = list(oems or [])
+    producers = list(producers or [])
+
+    # Вирівнюємо довжини, щоб індекси збігались.
+    while len(producers) < len(oems):
+        producers.append("")
+
+    main_oem = " ".join(str(main_oem or "").split())
+
+    if not main_oem:
+        return oems, producers
+
+    key = _normalize_code(main_oem)
+
+    if any(_normalize_code(oem) == key for oem in oems):
+        return oems, producers
+
+    oems.insert(0, main_oem)
+    producers.insert(
+        0,
+        " ".join(str(main_producer or "").split())
+    )
+
+    return oems, producers

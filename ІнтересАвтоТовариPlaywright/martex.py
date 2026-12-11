@@ -1062,6 +1062,27 @@ async def extract_oems():
             )
         )
 
+        # ----------------------------------------------------
+        # Головний OEM товару має бути у списку.
+        #
+        # Напр. оригінал OE DAF 1335546: у таблиці його
+        # немає (там тільки аналоги), тож додаємо першим
+        # 1335546 / OE DAF.
+        # ----------------------------------------------------
+
+        main_oem = await extract_main_oem(
+            page,
+            article,
+            producer
+        )
+
+        oems, producers = producer_map.merge_main_oem(
+            oems,
+            producers,
+            main_oem,
+            producer
+        )
+
         if not oems:
 
             raise ValueError(

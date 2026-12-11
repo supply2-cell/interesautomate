@@ -1,5 +1,5 @@
-NameRu: Блок подготовки воздуха Knorr-Bremse EL2501 (+KAU)
-NameUa: Блок підготовки повітря Knorr-Bremse EL2501 (+KAU)
-CommentRu: Renault(T-Serie), Volvo(FH) Euro6 od 2013g
-CommentUa: Renault(T-Serie), Volvo(FH) Euro6 від 2013р
+NameRu: Пневморессора передняя AirTech 4884N1P09 (без стакана)
+NameUa: Пневморесора передня AirTech 4884N1P09 (без стакана)
+CommentRu: MAN(TGM)
+CommentUa: MAN(TGM)
 Size:

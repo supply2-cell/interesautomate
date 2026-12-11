@@ -897,6 +897,28 @@ async def handle_extract_oems(page):
         )
     )
 
+    # --------------------------------------------------------
+    # Головний OEM товару (Numer prod.) має бути у списку.
+    #
+    # Якщо його немає в таблиці OEM — додаємо першим
+    # разом з виробником товару (Producent).
+    # --------------------------------------------------------
+
+    main_oem = await extract_main_oem(
+        page
+    )
+
+    producer = await extract_direct_producer(
+        page
+    )
+
+    oems, producers = producer_map.merge_main_oem(
+        oems,
+        producers,
+        main_oem,
+        producer
+    )
+
     if not oems:
 
         raise RuntimeError(
